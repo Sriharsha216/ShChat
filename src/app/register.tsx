@@ -1,5 +1,8 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import {
+  useState,
+  useEffect,
+} from "react";
 import {
   View,
   Text,
@@ -22,6 +25,22 @@ export default function RegisterScreen() {
     useState("");
   const [confirmPassword, setConfirmPassword] =
     useState("");
+  const [darkMode, setDarkMode] =
+  useState(false);
+  useEffect(() => {
+  loadTheme();
+}, []);
+
+const loadTheme = async () => {
+  const savedTheme =
+    await AsyncStorage.getItem(
+      "darkMode"
+    );
+
+  setDarkMode(
+    savedTheme === "true"
+  );
+};  
 
   const createAccount = async () => {
     if (
@@ -70,25 +89,87 @@ export default function RegisterScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.logo}>
+    <View
+  style={[
+    styles.container,
+    {
+      backgroundColor:
+        darkMode
+          ? "#111827"
+          : "#FFFFFF",
+    },
+  ]}
+>
+      <Text
+  style={[
+    styles.logo,
+    {
+      color: darkMode
+        ? "#60A5FA"
+        : "#2563EB",
+    },
+  ]}
+>
         ShChat
       </Text>
 
-      <Text style={styles.title}>
+      <Text
+  style={[
+    styles.title,
+    {
+      color: darkMode
+        ? "#FFFFFF"
+        : "#111111",
+    },
+  ]}
+>
         Create Account
       </Text>
 
       <TextInput
         placeholder="Name"
-        style={styles.input}
+        placeholderTextColor={
+  darkMode
+  ? "#9CA3AF"
+  : "#6B7280"
+    }
+        style={[
+  styles.input,
+  {
+    backgroundColor:
+      darkMode
+        ? "#1F2937"
+        : "#FFFFFF",
+    color:
+      darkMode
+        ? "#FFFFFF"
+        : "#111111",
+  },
+]}
         value={name}
         onChangeText={setName}
       />
 
       <TextInput
         placeholder="Email"
-        style={styles.input}
+        placeholderTextColor={
+  darkMode
+  ? "#9CA3AF"
+  : "#6B7280"
+}
+        style={[
+  styles.input,
+  {
+    backgroundColor:
+      darkMode
+        ? "#1F2937"
+        : "#FFFFFF",
+    color:
+      darkMode
+        ? "#FFFFFF"
+        : "#111111",
+  },
+]}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -96,7 +177,24 @@ export default function RegisterScreen() {
 
       <TextInput
         placeholder="Password"
-        style={styles.input}
+        placeholderTextColor={
+ darkMode
+  ? "#9CA3AF"
+  : "#6B7280"
+}
+        style={[
+  styles.input,
+  {
+    backgroundColor:
+      darkMode
+        ? "#1F2937"
+        : "#FFFFFF",
+    color:
+      darkMode
+        ? "#FFFFFF"
+        : "#111111",
+  },
+]}
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -104,7 +202,24 @@ export default function RegisterScreen() {
 
       <TextInput
         placeholder="Confirm Password"
-        style={styles.input}
+        placeholderTextColor={
+  darkMode
+  ? "#9CA3AF"
+  : "#6B7280"
+}
+        style={[
+  styles.input,
+  {
+    backgroundColor:
+      darkMode
+        ? "#1F2937"
+        : "#FFFFFF",
+    color:
+      darkMode
+        ? "#FFFFFF"
+        : "#111111",
+  },
+]}
         value={confirmPassword}
         onChangeText={
           setConfirmPassword

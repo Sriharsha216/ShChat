@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+
 import {
   useState,
   useEffect,
@@ -15,6 +16,7 @@ import {
 
 import { auth, db } from "@/firebase";
 import { doc, setDoc } from "firebase/firestore";
+
 
 export default function ProfileSetupScreen() {
   const [name, setName] = useState("");

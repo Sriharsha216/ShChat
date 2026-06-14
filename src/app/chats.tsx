@@ -4,6 +4,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
+import { getDoc } from "firebase/firestore";
 import {
   View,
   Text,
@@ -23,6 +24,9 @@ import {
   getDocs,
   deleteDoc,
   doc,
+  query,
+  updateDoc,
+  arrayUnion,
 } from "firebase/firestore";
 
 export default function ChatsScreen() {
@@ -47,6 +51,16 @@ export default function ChatsScreen() {
 
         snapshot.forEach((doc) => {
           const data = doc.data();
+          const deletedFor =
+  data.deletedFor || [];
+
+if (
+  deletedFor.includes(
+    currentUid
+  )
+) {
+  return;
+}
 
           const isMine =
             data.senderId === currentUid ||
@@ -134,14 +148,25 @@ setChatList(visibleChats);
   
 
 const loadProfile = async () => {
-  const savedName =
-    await AsyncStorage.getItem("userName");
+  const currentUser =
+  auth.currentUser;
 
-  
+if (currentUser) {
+  const userDoc =
+    await getDoc(
+      doc(
+        db,
+        "users",
+        currentUser.uid
+      )
+    );
 
-  if (savedName) {
-    setName(savedName);
+  if (userDoc.exists()) {
+    setName(
+      userDoc.data().name || ""
+    );
   }
+}
   const savedHiddenChats =
   await AsyncStorage.getItem(
     "hiddenChats"
@@ -180,6 +205,39 @@ const deleteChat = async (
         text: "Delete",
         style: "destructive",
         onPress: async () => {
+          const currentUid =
+  auth.currentUser?.uid;
+
+const messagesQuery = query(
+  collection(db, "messages")
+);
+
+const snapshot =
+  await getDocs(messagesQuery);
+
+for (const messageDoc of snapshot.docs) {
+  const data = messageDoc.data();
+
+  const isThisChat =
+    (data.senderId === currentUid &&
+      data.receiverId === otherUserId) ||
+    (data.senderId === otherUserId &&
+      data.receiverId === currentUid);
+
+  if (isThisChat) {
+    await updateDoc(
+      doc(
+        db,
+        "messages",
+        messageDoc.id
+      ),
+      {
+        deletedFor:
+          arrayUnion(currentUid),
+      }
+    );
+  }
+}
           try {
             const currentUid =
               auth.currentUser?.uid;
@@ -190,6 +248,11 @@ const deleteChat = async (
 ];
 
 setHiddenChats(updatedChats);
+setChatList((prev) =>
+  prev.filter(
+    (chat) => chat.uid !== otherUserId
+  )
+);
 
 await AsyncStorage.setItem(
   "hiddenChats",

@@ -124,7 +124,7 @@ const loadTheme = async () => {
     },
   ]}
 >
-          1.0.1
+          1.0.2
         </Text>
       </View>
 

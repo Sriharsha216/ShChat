@@ -326,11 +326,16 @@ const showDate =
             deleteMessage(item.id)
           }
           activeOpacity={0.8}
-          style={
-            isMe
-              ? styles.sentMessage
-              : styles.receivedMessage
-          }
+          style={[
+  isMe
+    ? styles.sentMessage
+    : styles.receivedMessage,
+  !isMe && {
+    backgroundColor: darkMode
+      ? "#1F2937"
+      : "#E5E7EB",
+  },
+]}
         >
           <Text
   style={
@@ -350,8 +355,17 @@ const showDate =
           </Text>
 
           <Text
-            style={styles.timeText}
-          >
+  style={[
+    styles.timeText,
+    {
+      color: isMe
+        ? "rgba(255,255,255,0.75)"
+        : darkMode
+        ? "#D1D5DB"
+        : "#666666",
+    },
+  ]}
+>
             {item.timestamp?.toDate
               ? item.timestamp
                   .toDate()
@@ -519,8 +533,7 @@ sentMessage: {
 
 receivedMessage: {
   alignSelf: "flex-start",
-  backgroundColor:
-    "#E5E7EB",
+  backgroundColor: "#E5E7EB",
   padding: 12,
   borderRadius: 12,
   marginBottom: 10,
@@ -532,7 +545,7 @@ sentText: {
 },
 
 receivedText: {
-  color: "#111111",
+  color: "#FFFFFF",
 },
 
 timeText: {

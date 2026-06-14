@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
+import { getDoc } from "firebase/firestore";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   View,
@@ -15,7 +16,11 @@ import {
   deleteUser,
   signOut,
 } from "firebase/auth";
-import { updateDoc, doc } from "firebase/firestore";
+import {
+  updateDoc,
+  doc,
+  deleteDoc
+} from "firebase/firestore";
 
 export default function ProfileScreen() {
   const [name, setName] = useState("");
@@ -28,12 +33,20 @@ export default function ProfileScreen() {
 }, []);
 
   const loadProfile = async () => {
-    const savedName = await AsyncStorage.getItem("userName");
+  const user = auth.currentUser;
 
-    if (savedName) {
-      setName(savedName);
+  if (user) {
+    const userDoc = await getDoc(
+      doc(db, "users", user.uid)
+    );
+
+    if (userDoc.exists()) {
+      setName(
+        userDoc.data().name || ""
+      );
     }
-  };
+  }
+};
   const loadTheme = async () => {
   const savedTheme =
     await AsyncStorage.getItem(
@@ -63,14 +76,19 @@ export default function ProfileScreen() {
               auth.currentUser;
 
             if (user) {
-              await deleteUser(user);
 
-              await AsyncStorage.removeItem(
-                "userName"
-              );
+  await deleteDoc(
+    doc(db, "users", user.uid)
+  );
 
-              router.replace("/login");
-            }
+  await deleteUser(user);
+
+  await AsyncStorage.removeItem(
+    "userName"
+  );
+
+  router.replace("/login");
+}
           } catch (error) {
             console.log(
               "Delete Account Error:",
@@ -125,11 +143,10 @@ if (user) {
     }
   );
 }
-    await signOut(auth);
+await AsyncStorage.clear();    
+await signOut(auth);
 
-    await AsyncStorage.removeItem(
-      "userName"
-    );
+   
 
     router.replace("/login");
   } catch (error) {
@@ -174,7 +191,7 @@ if (user) {
       <View style={styles.card}>
         <Text style={styles.label}>Profile Status</Text>
         <Text style={styles.value}>
-          Profile information saved locally
+          Username cannot be changed
         </Text>
       </View>
       <View style={styles.card}>
@@ -195,14 +212,7 @@ if (user) {
 />
 </View>
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => router.push("/edit-profile")}
-      >
-        <Text style={styles.buttonText}>
-          Edit Profile
-        </Text>
-      </TouchableOpacity>
+      
       <TouchableOpacity
   style={styles.button}
   onPress={() =>
